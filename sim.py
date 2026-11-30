@@ -22,6 +22,10 @@ CLASSES = ("rogue", "cleric", "fighter", "wizard")
 GOAL = {"rogue": 10000, "cleric": 10000, "fighter": 20000, "wizard": 30000}
 SAFE_LEVELS = {"rogue": (1, 3), "cleric": (2, 4), "fighter": (3, 5), "wizard": (4, 6)}
 MOVE = 5
+# swords: who may wield a Magic Sword under each option
+SWORD_USERS = {"all": ("rogue", "cleric", "fighter"), "dual": ("rogue", "cleric", "fighter"),
+               "fighter": ("fighter",), "fw": ("fighter", "wizard"),
+               "every": ("rogue", "cleric", "fighter", "wizard"), "every_dual": ("rogue", "cleric", "fighter", "wizard")}
 # Wizard play style (tunable with --wiz key=val,...):
 #   spell_lv   only spend Fireball/Lightning on monsters of this level or deeper (melee below it)
 #   min_lv     while holding attack spells, only head for rooms of this level or deeper
@@ -42,7 +46,10 @@ NUM_SLOTS = 12  # numbered monster slots on the board edge
 #   tele_range   1: Teleport reaches chambers within 1 level | 6: any chamber, Great Hall included
 #   tele_from    "chamber" | "any": cast Teleport from any space
 #   tele_keep    False | True: Teleport goes back into the hand after use
-#   swords       "all" | "fighter": only Fighters can wield Magic Swords (others still keep the gp)
+#   swords       "all" | "fighter": only Fighters can wield Magic Swords (others still keep the gp) |
+#                "dual": anyone but a Wizard wields 1 sword, a Fighter may wield 2 at once (bonuses add) |
+#                "fw": only Fighters and Wizards | "every": every class, Wizards too (melee only, not spells) |
+#                "every_dual": every class, and a Fighter may wield 2
 #   trophy       False | True: to win you also need a Treasure from the deepest of your 'safest levels'
 #   f_reroll     False | True: once per fight a Fighter may re-roll a missed attack
 #   f_armor      False | True: a Fighter treats Stunned (6-7) as a Miss
@@ -220,6 +227,8 @@ class Hero:
         self.found = set()  # frozenset({a,b}) secret doors found
         self.sword_card = None
         self.sword_bonus = 0
+        self.sword2 = None  # swords=dual: a Fighter's second wielded sword, and its bonus
+        self.sword2_bonus = 0
         self.spells = dict(self.book)
         self.regen = False
         self.goal = None
@@ -283,7 +292,7 @@ class Game:
         self.p_level = {}
         for lv, deck in self.mdeck.items():
             for mode in ("rogue", "cleric", "fighter", "wizard", "fireball", "lightning"):
-                for bonus in (0, 1, 2):
+                for bonus in range(5):
                     ps = [1.0 if m["trap"] else self.p_hit(m, mode, bonus) for m in deck]
                     self.p_level[lv, mode, bonus] = sum(ps) / len(ps)
         self.avg_treasure = {lv: sum(t["gp"] for t in d) / len(d) for lv, d in self.tdeck.items()}
@@ -1073,12 +1082,18 @@ class Game:
 
     def gain(self, h, c):
         h.cards.append(c)
-        if c["effect"] == "sword" and h.cls != "wizard" and h.sword_card is None and (
-                self.R["swords"] == "all" or h.cls == "fighter"):
+        if c["effect"] == "sword" and h.sword_card is None and h.cls in SWORD_USERS[self.R["swords"]]:
             r = two_d6(self.rng)
             h.sword_bonus = next(b for lo, hi, b in c["sword"] if lo <= r <= hi)
             h.sword_card = c
             self.log(f"    {h.cls}{h.idx} wields {c['name']} +{h.sword_bonus}")
+        elif (c["effect"] == "sword" and self.R["swords"] in ("dual", "every_dual") and h.cls == "fighter"
+              and h.sword_card is not c and h.sword2 is None):
+            r = two_d6(self.rng)
+            h.sword2_bonus = next(b for lo, hi, b in c["sword"] if lo <= r <= hi)
+            h.sword2 = c
+            h.sword_bonus += h.sword2_bonus
+            self.log(f"    {h.cls}{h.idx} wields a second {c['name']} +{h.sword2_bonus}")
 
     def pick_drops(self, h, k):
         """Which k of h's cards a drop takes, under drop_pick. h.cards stays in the order collected."""
@@ -1107,7 +1122,7 @@ class Game:
     def choice_order(self, h):
         """drop_pick=choice: the order a player gives up cards in. Useful cards last, then cheapest first."""
         def useful(c):
-            return c is h.sword_card or c["effect"] in ("esp", "crystal_ball", "secret_door")
+            return c is h.sword_card or c is h.sword2 or c["effect"] in ("esp", "crystal_ball", "secret_door")
         return sorted(h.cards, key=lambda c: (useful(c), c["gp"]))
 
     def drop(self, h, k, s):
@@ -1120,11 +1135,19 @@ class Game:
                 self.tdeck[c["level"]].insert(0, c)
         else:
             s["drops"].extend(dropped)
+        if h.sword2 is not None and any(c is h.sword2 for c in dropped):
+            spare = next((c for c in h.cards if c["effect"] == "sword" and c is not h.sword_card), None)
+            h.sword2 = spare
+            if not spare:
+                h.sword_bonus -= h.sword2_bonus
+                h.sword2_bonus = 0
         if any(c is h.sword_card for c in dropped):
-            spare = next((c for c in h.cards if c["effect"] == "sword"), None)
+            spare = next((c for c in h.cards if c["effect"] == "sword" and c is not h.sword2), None)
             h.sword_card = spare
             if not spare:
-                h.sword_bonus = 0
+                h.sword_bonus = h.sword2_bonus
+                if h.sword2 is not None:  # the second sword becomes the first
+                    h.sword_card, h.sword2, h.sword2_bonus = h.sword2, None, 0
         return dropped
 
     def fight_back(self, h, n, s, shaken=0):

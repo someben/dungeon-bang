@@ -204,6 +204,31 @@ class Combat(unittest.TestCase):
         self.assertEqual((g.heroes[0].sword_bonus, g.heroes[2].sword_bonus), (0, 2))
 
 
+    def test_dual_fighter_wields_two_others_one(self):
+        g = new_game(rules={"swords": "dual"})
+        g.rng.load(6, 6, 6, 6, 6, 6, 6, 6)
+        r, f = g.heroes[0], g.heroes[2]
+        a, b = treasure("Magic Sword", 6), treasure("Magic Sword", 4)
+        for c in (a, b):
+            g.gain(f, c)
+        for c in (treasure("Magic Sword", 6), treasure("Magic Sword", 4)):
+            g.gain(r, c)
+        self.assertEqual((r.sword_bonus, f.sword_bonus), (2, 4))   # +2 and +2 add up for the Fighter
+        g.drop(f, 1, None)                                         # cheapest first: the L4 sword
+        self.assertEqual((f.sword_bonus, f.sword_card, f.sword2), (2, a, None))
+        g.drop(f, 1, None)
+        self.assertEqual((f.sword_bonus, f.sword_card), (0, None))
+
+
+    def test_wizard_sword_options(self):
+        for rule, want in (("fw", (0, 2)), ("every", (2, 2)), ("all", (2, 0))):
+            g = new_game(rules={"swords": rule})
+            g.rng.load(6, 6, 6, 6)
+            g.gain(g.heroes[0], treasure("Magic Sword", 6))
+            g.gain(g.heroes[3], treasure("Magic Sword", 6))
+            self.assertEqual((g.heroes[0].sword_bonus, g.heroes[3].sword_bonus), want, rule)
+
+
 class Chambers(unittest.TestCase):
     def test_three_monsters_one_at_a_time_no_treasure_draw(self):
         g = new_game()

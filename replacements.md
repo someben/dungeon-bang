@@ -124,6 +124,21 @@ Each was screened with mixed human tables and strong play; the best went to a fu
 
 Screened and dropped: Stunned gives a token instead of a drop (`stun=token`), a shortcut from the Great Hall to cleared chambers (`shortcut`), fleeing for a token (`flee`: Fighter 35%), draw 2 keep 1 in deep rooms (`deep_pick`: Wizard 32–39%), +1 for the trailing Hero (`underdog`), +1 deeper than your safest levels (`daring`: Rogue 34–38%), a token or no treasure for shallow wins (`shallow`), moving 10 once you have enough gold (`homeward`), Crushed drops half (`crush=half`), and tokens that also clear in the Great Hall (`hourglass=winhall`).
 
+## Who uses Magic Swords (`--rules house+swords=...`)
+
+Tested on the current house rules (mixed human tables, 24,000 games / strong play, 8,000 games).
+
+| | Rogue | Cleric | Fighter | Wizard | Worst gap |
+|---|---|---|---|---|---|
+| Fighters only (house rule) | 25.9% / 24.2% | 25.4% / 24.6% | 23.7% / 28.8% | 25.0% / 22.3% | 3.8% |
+| Fighters and Wizards (`fw`) | 25.5% / 24.0% | 24.9% / 24.3% | 23.1% / 29.5% | 26.5% / 22.2% | 4.5% |
+| Everyone but Wizards, as printed (`all`) | 32.0% / 30.2% | 29.1% / 31.2% | 18.7% / 22.1% | 20.2% / 16.4% | 8.6% |
+| As printed, and a Fighter wields 2 (`dual`) | 31.7% / 29.6% | 28.9% / 30.9% | 19.5% / 23.4% | 19.8% / 16.2% | 8.8% |
+| Every class (`every`) | 31.3% / 29.7% | 29.1% / 31.5% | 18.4% / 22.4% | 21.2% / 16.5% | 8.5% |
+| Every class, and a Fighter wields 2 (`every_dual`) | 31.0% / 28.9% | 28.9% / 31.1% | 19.2% / 24.0% | 20.9% / 15.9% | 9.1% |
+
+Swords in a Rogue's or Cleric's hands are what unbalance the game; a second Fighter sword rarely comes up (there are only 5). Adding Wizards to the Fighters plays about the same as Fighters only; a Wizard's sword helps only hand to hand, never spells.
+
 ## How the simulator plays each one
 
 - **Die roll:** the hand is laid face up in the order the cards were collected, and the count wraps around. With more than 6 cards, the newest ones can't be picked.
