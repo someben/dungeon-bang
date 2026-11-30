@@ -1,6 +1,6 @@
 # House rules: the fixes that make the game work
 
-Played as printed, the 2014 game is lopsided: Rogues and Clerics win about twice as often as Fighters and Wizards. These three house rules and five clarifications fix that. They also replace the two printed mechanics that play worst: losing turns and "random" drops from a hand whose card backs show their level. Nothing printed on the board or the cards changes.
+Played as printed, the 2014 game is lopsided: Rogues and Clerics win about twice as often as Fighters and Wizards. These four house rules and four clarifications fix that. They also replace the two printed mechanics that play worst: losing turns and "random" drops from a hand whose card backs show their level. Nothing printed on the board or the cards changes.
 
 Win rates in a 4-player game with one Hero of each class, over 24,000 simulated games where every player picks a random human-like play style:
 
@@ -16,7 +16,7 @@ When every class instead switches to the strategy that wins it the most (`python
 | Everyone on the default strategy | 24.3% | 28.6% | 24.3% | 22.7% |
 | After 2 best-response rounds | 22.1% | 27.3% | 28.2% | 22.4% |
 
-In the simulator, `--rules house` turns on the first three house rules below and the first clarification. The rest are always on.
+In the simulator, `--rules house` turns on the four house rules below. The clarifications are always on.
 
 ## House rules
 
@@ -30,17 +30,17 @@ Nobody ever loses a turn. Whenever a rule says you lose a turn, take 1 Hourglass
 
 Each Hourglass token takes 1 off every attack roll you make, spells included. Each fight you win gives back 1 token. A Crushed Hero starts over with none. The same rule applies to every Hero, Fighters included.
 
-### Seriously Hurt doesn't send you home
-
-A Seriously Hurt Hero (fight-back roll 11) still drops half their Treasure cards, but takes 2 Hourglass tokens and moves back 1 space, just as when Hurt, instead of going back to the Great Hall.
-
-## Clarifications
-
 ### Drop Treasure of your choice
 
 Whenever a monster's fight-back makes you drop Treasure cards (1 card when Stunned or Hurt, half your cards when Seriously Hurt), you choose which cards to drop instead of drawing them at random. This applies to every Hero. A Crushed Hero still drops everything.
 
 Treasure card backs show their level, so a random draw from a face-down hand never hid anything anyway.
+
+### Seriously Hurt doesn't send you home
+
+A Seriously Hurt Hero (fight-back roll 11) still drops half their Treasure cards, but takes 2 Hourglass tokens and moves back 1 space, just as when Hurt. They do not go back to the Great Hall.
+
+## Clarifications
 
 ### A spell cast from the doorway at a trap
 
