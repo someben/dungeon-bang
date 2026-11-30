@@ -1,5 +1,7 @@
 # dungeon-bang
 
+![Dungeon! house rules cartoon](assets/house-rules-comic.png)
+
 **House rules that fix Dungeon! (2012/2014 Wizards of the Coast editions): all four classes win about equally.**
 
 | Win rate | Rogue | Cleric | Fighter | Wizard |
